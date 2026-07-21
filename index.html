@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squirrel Stash — REST API Reference</title>
+<meta name="description" content="REST API reference for Squirrel Stash — endpoints, request/response shapes, and worked examples.">
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --bg-alt: #f1efe9;
+    --fg: #2b2620;
+    --fg-muted: #6b6255;
+    --accent: #b5651d;
+    --accent-soft: #f0dcc8;
+    --border: #e3ddd0;
+    --code-bg: #2b2620;
+    --code-fg: #f1efe9;
+    --ok: #3f7d4f;
+    --err: #b5432f;
+    --radius: 10px;
+    --max-w: 860px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a17;
+      --bg-alt: #262320;
+      --fg: #ece7de;
+      --fg-muted: #a89e8e;
+      --accent: #e0a458;
+      --accent-soft: #3a2e1f;
+      --border: #3a352d;
+      --code-bg: #12100e;
+      --code-fg: #ece7de;
+      --ok: #7fbf8f;
+      --err: #e08070;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  .wrap {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 6rem;
+  }
+  header.hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
+  }
+  h1 { font-size: 2rem; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+  .tagline { color: var(--fg-muted); font-size: 1.05rem; margin: 0; max-width: 60ch; }
+  .notice {
+    margin-top: 1.5rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    font-size: 0.92rem;
+    color: var(--fg-muted);
+  }
+  nav.toc {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.4rem;
+    margin-bottom: 2.5rem;
+  }
+  nav.toc h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); margin: 0 0 0.6rem; }
+  nav.toc ul { margin: 0; padding-left: 1.1rem; columns: 2; column-gap: 2rem; }
+  nav.toc li { margin-bottom: 0.3rem; break-inside: avoid; }
+  section { margin-bottom: 3rem; scroll-margin-top: 1.5rem; }
+  h2 {
+    font-size: 1.4rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+    margin-top: 0;
+  }
+  h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+  }
+  .endpoint-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 1.5rem;
+    background: var(--bg-alt);
+  }
+  .endpoint-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .method {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+  }
+  .endpoint-title code {
+    font-size: 1rem;
+    font-weight: 600;
+    background: none;
+    padding: 0;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--bg-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--fg-muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .tag-ok { color: var(--ok); font-weight: 600; }
+  .tag-err { color: var(--err); font-weight: 600; }
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+  }
+  .glossary dt { font-weight: 600; margin-top: 0.8rem; }
+  .glossary dd { margin: 0.15rem 0 0; color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">API Reference</span>
+    <h1>Squirrel Stash — REST API</h1>
+    <p class="tagline">A plain-language guide to the Bridge's local HTTP API — what each endpoint does, what to send it, and what you get back. Written for people who haven't used a REST API before.</p>
+    <div class="notice">
+      This page documents the API surface only. Squirrel Stash itself is a licensed product — this reference is for people running their own licensed instance and want to talk to it directly (scripts, integrations, other tools) instead of through the built-in CLI.
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>On this page</h2>
+    <ul>
+      <li><a href="#concepts">Concepts, in plain terms</a></li>
+      <li><a href="#getting-started">Getting started</a></li>
+      <li><a href="#envelope">Every response looks the same</a></li>
+      <li><a href="#write">POST /write</a></li>
+      <li><a href="#get">POST /get</a></li>
+      <li><a href="#list-domains">POST /list-domains</a></li>
+      <li><a href="#ping">POST /ping</a></li>
+      <li><a href="#shutdown">POST /shutdown</a></li>
+      <li><a href="#errors">Error codes</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+
+  <section id="concepts">
+    <h2>Concepts, in plain terms</h2>
+    <p>A handful of words show up throughout this reference. Here's what they mean before you see them in context:</p>
+    <dl class="glossary">
+      <dt>Entry</dt>
+      <dd>One saved piece of memory — a fact, a decision, a preference, whatever got written. Everything you read or write is an entry.</dd>
+      <dt>Domain</dt>
+      <dd>A category name you choose, like <code>"project-x"</code> or <code>"collaboration"</code>. Entries are grouped by domain so you can filter to just the ones that matter for a given context.</dd>
+      <dt>Weight</dt>
+      <dd>Either <code>"light"</code> or <code>"heavy"</code>. Light entries are short, standalone facts. Heavy entries are bigger — a full session record, for example — and can carry more layers of detail (see below).</dd>
+      <dt>Layers</dt>
+      <dd>An entry's content, split by how much detail you want to load at once: <code>header</code> (a one-line summary, always present), then optionally <code>short_summary</code>, <code>expanded_summary</code>, and <code>full_detail</code> for progressively more. You can fetch just the header without pulling the whole thing.</dd>
+      <dt>Tags</dt>
+      <dd>Free-form labels on an entry, on top of its domain, for finer filtering.</dd>
+    </dl>
+  </section>
+
+  <section id="getting-started">
+    <h2>Getting started</h2>
+    <p>The API is served locally, over plain HTTP, on <code>127.0.0.1</code> at whatever port your running instance picked. It's not a fixed port — you look it up each time from your instance's port file (your license/installation docs cover exactly where that lives on your setup).</p>
+    <p>Once you have the port, every request is a <code>POST</code> with a JSON body, even for actions that are really "reads" like <code>/get</code>. There's no separate query string or URL parameters to worry about — everything goes in the body.</p>
+    <h3>A first request</h3>
+    <p>Here's the simplest possible call — a health check that takes no real input:</p>
+    <pre><code>curl -X POST http://127.0.0.1:PORT/ping \
+  -H "Content-Type: application/json" \
+  -d "{}"</code></pre>
+    <p>If the instance is running, you'll get back a JSON object telling you it's alive (see <a href="#ping">POST /ping</a> below for the exact shape).</p>
+  </section>
+
+  <section id="envelope">
+    <h2>Every response looks the same</h2>
+    <p>Whatever endpoint you call, the response is always one of these two shapes — check <code>status</code> first to know which one you got:</p>
+    <pre><code>// success
+{
+  "status": "ok",
+  "schema_version": 1,
+  "data": { ... endpoint-specific result ... }
+}
+
+// failure
+{
+  "status": "error",
+  "schema_version": 1,
+  "error": { "code": "...", "message": "human-readable explanation" }
+}</code></pre>
+    <p>The HTTP status code tells the same story at a glance: <code>200</code> for success, <code>4xx</code> for a problem with what you sent, <code>5xx</code> for something wrong on the server side. See <a href="#errors">Error codes</a> for the full list.</p>
+  </section>
+
+  <section id="write">
+    <div class="endpoint-card">
+      <div class="endpoint-title"><span class="method">POST</span><code>/write</code></div>
+      <p>Saves one or more entries. This is how anything gets into the Stash.</p>
+      <h3>Request body</h3>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>domain</code></td><td>string</td><td>yes</td><td>The category this entry belongs to.</td></tr>
+        <tr><td><code>weight</code></td><td><code>"light"</code> | <code>"heavy"</code></td><td>yes</td><td>See <a href="#concepts">Concepts</a>.</td></tr>
+        <tr><td><code>layers.header</code></td><td>string</td><td>yes</td><td>A one-line summary — the only layer that's always required.</td></tr>
+        <tr><td><code>layers.short_summary</code> / <code>expanded_summary</code> / <code>full_detail</code></td><td>string</td><td>no</td><td>Optional deeper layers, mainly for heavy entries.</td></tr>
+        <tr><td><code>tags</code></td><td>string[]</td><td>no</td><td>Extra filtering labels.</td></tr>
+        <tr><td><code>supersedes</code></td><td>id string</td><td>no</td><td>Marks this entry as replacing an older one.</td></tr>
+        <tr><td><code>derived_from</code></td><td>id string</td><td>no</td><td>Links this entry back to a parent entry it was split out from.</td></tr>
+      </table>
+      <p>You can also send an <strong>array</strong> of the object above in a single call, to write several entries at once.</p>
+      <h3>Example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:PORT/write \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domain": "project-x",
+    "weight": "light",
+    "layers": { "header": "Client prefers weekly check-ins over daily standups" },
+    "tags": ["preference"]
+  }'</code></pre>
+      <pre><code>{
+  "status": "ok",
+  "schema_version": 1,
+  "data": { "id": "b6e1...", "layer": "header" }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="get">
+    <div class="endpoint-card">
+      <div class="endpoint-title"><span class="method">POST</span><code>/get</code></div>
+      <p>Fetches one layer of a specific entry, by its id.</p>
+      <h3>Request body</h3>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>id</code></td><td>string</td><td>yes</td><td>The entry id, as returned by <code>/write</code>.</td></tr>
+        <tr><td><code>layer</code></td><td>string</td><td>yes</td><td>One of <code>header</code>, <code>short_summary</code>, <code>expanded_summary</code>, <code>full_detail</code>.</td></tr>
+      </table>
+      <p>Asking for a layer that wasn't written on that entry returns a clean <code>layer_not_present</code> error rather than a confusing empty value — see <a href="#errors">Error codes</a>.</p>
+      <h3>Example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:PORT/get \
+  -H "Content-Type: application/json" \
+  -d '{ "id": "b6e1...", "layer": "header" }'</code></pre>
+      <pre><code>{
+  "status": "ok",
+  "schema_version": 1,
+  "data": {
+    "id": "b6e1...",
+    "layer": "header",
+    "content": "Client prefers weekly check-ins over daily standups"
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="list-domains">
+    <div class="endpoint-card">
+      <div class="endpoint-title"><span class="method">POST</span><code>/list-domains</code></div>
+      <p>Lists every domain that has at least one entry, with a count of how many.</p>
+      <h3>Request body</h3>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>sort</code></td><td><code>"name"</code> | <code>"count"</code></td><td>no</td><td>Defaults to <code>"name"</code> (alphabetical).</td></tr>
+      </table>
+      <h3>Example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:PORT/list-domains \
+  -H "Content-Type: application/json" \
+  -d '{ "sort": "count" }'</code></pre>
+      <pre><code>{
+  "status": "ok",
+  "schema_version": 1,
+  "data": [
+    { "domain": "project-x", "count": 14 },
+    { "domain": "collaboration", "count": 6 }
+  ]
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="ping">
+    <div class="endpoint-card">
+      <div class="endpoint-title"><span class="method">POST</span><code>/ping</code></div>
+      <p>A health check — confirms the instance is up and reachable, with a few basic stats.</p>
+      <h3>Request body</h3>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+        <tr><td><code>verbose</code></td><td>boolean</td><td>no</td><td>When true, adds extra diagnostic fields.</td></tr>
+      </table>
+      <h3>Example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:PORT/ping \
+  -H "Content-Type: application/json" \
+  -d '{}'</code></pre>
+      <pre><code>{
+  "status": "ok",
+  "schema_version": 1,
+  "data": {
+    "entry_count": 20,
+    "embedding_model_loaded": false,
+    "uptime_seconds": 5423
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="shutdown">
+    <div class="endpoint-card">
+      <div class="endpoint-title"><span class="method">POST</span><code>/shutdown</code></div>
+      <p>Asks the running instance to shut down gracefully. Takes no fields.</p>
+      <h3>Example</h3>
+      <pre><code>curl -X POST http://127.0.0.1:PORT/shutdown \
+  -H "Content-Type: application/json" \
+  -d '{}'</code></pre>
+      <pre><code>{
+  "status": "ok",
+  "schema_version": 1,
+  "data": { "shutting_down": true }
+}</code></pre>
+    </div>
+  </section>
+
+  <section id="errors">
+    <h2>Error codes</h2>
+    <p>Every error response uses the shape shown in <a href="#envelope">Every response looks the same</a>. The <code>error.code</code> field is the stable part to check in code — <code>error.message</code> is just for humans and can change.</p>
+    <table>
+      <tr><th>Code</th><th>HTTP status</th><th>Meaning</th></tr>
+      <tr><td><code>invalid_input</code></td><td>400</td><td>The request body was missing a required field or had the wrong type.</td></tr>
+      <tr><td><code>invalid_json</code></td><td>400</td><td>The request body wasn't valid JSON at all.</td></tr>
+      <tr><td><code>not_found</code></td><td>404</td><td>No entry exists with the id you gave <code>/get</code>.</td></tr>
+      <tr><td><code>layer_not_present</code></td><td>404</td><td>The entry exists, but doesn't have the layer you asked for.</td></tr>
+      <tr><td><code>not_found_route</code></td><td>404</td><td>There's no endpoint at the path you called.</td></tr>
+      <tr><td><code>method_not_allowed</code></td><td>405</td><td>Every endpoint is <code>POST</code> — you used something else.</td></tr>
+      <tr><td><code>internal_error</code></td><td>500</td><td>Something went wrong on the server side. Worth reporting if it repeats.</td></tr>
+    </table>
+  </section>
+
+  <section id="troubleshooting">
+    <h2>Troubleshooting</h2>
+    <table>
+      <tr><th>Symptom</th><th>Likely cause</th></tr>
+      <tr><td>Connection refused</td><td>Your instance isn't running, or you're pointed at the wrong port. Re-check your port file.</td></tr>
+      <tr><td><span class="tag-err">400 invalid_json</span></td><td>Check your request body is actually valid JSON — a trailing comma or missing quote is the usual culprit.</td></tr>
+      <tr><td><span class="tag-err">404 not_found_route</span></td><td>Double-check the path and that you're using <code>POST</code>, not <code>GET</code>.</td></tr>
+      <tr><td>Response looks empty</td><td>Check <code>status</code> first — if it's <code>"error"</code>, the real content is under <code>error</code>, not <code>data</code>.</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    Squirrel Stash — API reference. This page documents the public HTTP contract only.
+  </footer>
+
+</div>
+</body>
+</html>
